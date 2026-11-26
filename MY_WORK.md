@@ -32,11 +32,11 @@
 
 | Field | Your Answer |
 |-------|-------------|
-| **Full Name** | [Write your full name here] |
-| **Student ID** | [Write your student ID here] |
-| **University Email** | [yourid]@std.psau.edu.sa |
-| **GitHub Username** | [your-github-username] |
-| **Repository Link** | [Paste your repository link here] |
+| **Full Name** | Abdulaziz Alanzi |
+| **Student ID** | 445050093 |
+| **University Email** | 445050093@std.psau.edu.sa |
+| **GitHub Username** | 445050093-art |
+| **Repository Link** | https://github.com/445050093-art/OS-Assignment3-Abdulaziz-Alanzi |
  
 ---
 
@@ -79,7 +79,7 @@
 
 | # | Commit | Example message |
 |:-:|--------|-----------------|
-| 1 | Student ID set | `Set my student ID: 441234567` |
+| 1 | Student ID set | `Set my student ID: 445050093` |
 | 2 | Feature 1: Ready queue lock | `Feature 1: Protected the ready queue with a ReentrantLock` |
 | 3 | Feature 2: Statistics locks | `Feature 2: Added locks to the shared statistics counters` |
 | 4 | Feature 3: Semaphore | `Feature 3: Replaced busy waiting with a counting semaphore` |
@@ -112,21 +112,7 @@
 
 ## Example Entry (do not copy it, write your own)
 
-### Entry 1 - [November 2, 2026, 4:30 PM]
-**What I did**: Forked the repository, set my student ID, and ran the original starter
-
-**Details**:
-- Forked the starter repository and renamed it
-- Changed student ID on line 304 to my actual ID (441234567)
-- Ran the original program: 4 CPUs started, three of them picked `P1`, then `IllegalThreadStateException` and the watchdog stopped the program
-- Saved the output in a text file for Question 1
-- Committed and pushed: `Set my student ID: 441234567`
-
-**Challenges**: I did not understand why the same process was picked by three CPUs
-
-**Solution**: Read `ReadyQueue.poll()` again and found the `RaceWindow.pause()` between reading the head and removing it
-
-**Time spent**: 45 minutes
+Template example omitted. Keep only real entries in the development log below.
 
 ---
 
@@ -240,7 +226,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+I learned that a race condition can happen when several threads read and change the same shared variable at the same time. For example, two CPUs can both read the same value of a counter and both write back the same new value, so one update is lost. The lock helped by letting only one thread enter the critical section at a time, and I always released it in a `finally` block so it is never left locked by mistake. The semaphore helped by making a CPU sleep when the ready queue is empty, instead of checking the queue again and again. I also learned that a critical section is just the small part of the code that touches shared data, and it should be kept short. One thing that surprised me was that my starter run still gave correct numbers, so a race condition does not always show up and a program can look correct while still being unsafe.
 
 ## Question 2: What was the most challenging part of this assignment?
 
@@ -248,7 +234,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+The hardest part for me was understanding the semaphore, especially its initial value and how the CPUs shut down at the end. It was difficult because the program was not crashing in my starter run, so I could not easily see where the problem was. I first thought the semaphore should start at the number of CPUs, because there are 4 CPUs. Then I understood that the semaphore counts the processes waiting in the ready queue, so it must start at 0 and go up by one for each `add()`. The shutdown was also tricky, because a CPU blocked in `acquire()` waits forever if nobody adds a process again. That is why the last CPU must release extra permits so all the waiting CPUs can wake up and finish. After I understood this, the three features made sense together.
 
 ## Question 3: How did you overcome the challenges you faced?
 
@@ -256,7 +242,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+I worked through the problem by reading the README and the Chapter 5 slides first, and then reading the full code from top to bottom. I checked the code in `ReadyQueue`, `SharedStats` and `CpuWorker` to find every place where shared data is read or changed. I made one feature at a time, and after each feature I ran the program and then made a Git commit. I tested the final version several times (at least 5 runs in a row) because a race condition may not appear in every run. I also saved the output of the original starter so I could compare it with my final output. The result showed that all four verification lines were correct in every run, and the program ended by itself without the watchdog.
 
 ## Question 4: Where can synchronization concepts be applied in real-world applications?
 
@@ -264,19 +250,19 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+Synchronization is useful in banking, ticket booking, websites and printers. Several threads or users may try to use the same data at the same time, for example two people paying from the same bank account or booking the last seat in a cinema. A lock can protect the account balance or the seat list, so only one person changes it at a time and no money or seat is lost or sold twice. This is the same idea as my `ReentrantLock` on the ready queue and on the counters. A semaphore can control how many users can use a limited resource, for example a print queue where a printer sleeps when there are no jobs and wakes up when a job arrives. This is the same as my CPUs, which wait on the semaphore when no process is ready. Without synchronization, these systems could show wrong totals, double bookings or lost data.
 
 ### Optional: What would you like to learn more about?
 
-[Any topics related to synchronization or operating systems that you're curious about?]
+I would like to learn more about deadlock prevention and about the other classical problems, like readers-writers and dining philosophers.
 
 ### Optional: How confident do you feel about synchronization concepts now?
 
-[Beginner / Intermediate / Confident. What do you understand well? What needs more practice?]
+Intermediate. I understand race conditions, mutex locks and the counting semaphore well, but I need more practice with deadlock and with bounded-buffer problems.
 
 ### Optional: Feedback on the assignment
 
-[Any comments? Was it helpful? Too easy or hard? Suggestions?]
+The assignment was helpful because I could see a real race condition and then fix it. It was medium difficulty, and the semaphore part was the hardest.
 
 ---
 
@@ -298,20 +284,32 @@
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+In my original starter run, the expected and observed values were the same: 20 context switches, 11 completed processes and 44321 ms of total service time. No value was wrong in that run, because the race condition did not happen to appear this time. A lost update could happen if CPU-1 reads `contextSwitchCount` = 12, CPU-2 reads the same value 12, and both write back 13, so one increment is lost. The same bug can happen on a real machine even without `RaceWindow`, because `count++` is really three steps (read, add, write) and the OS can switch threads between them. It is hard to detect because it depends on timing, so the program may give the correct result many times and fail only sometimes.
 
 Verification block of the **original starter**:
 ```
-[Paste the verification block (or the exception/watchdog message) of the starter here]
+Context switches (quanta executed)     expected 20       observed 20       ✔
+Completed processes                    expected 11       observed 11       ✔
+Total service time (ms)                expected 44321    observed 44321    ✔
+Busy-waiting polls (must be 0)         expected 0        observed 0        ✔
 ```
+This particular starter run passed; the synchronization races may not appear in every run.
 
 Verification block of **my final version**:
 ```
-[Paste the verification block of your final version here (all lines ✔)]
+Context switches (quanta executed)     expected 20       observed 20       ✔
+Completed processes                    expected 11       observed 11       ✔
+Total service time (ms)                expected 44321    observed 44321    ✔
+Busy-waiting polls (must be 0)         expected 0        observed 0        ✔
 ```
 
 **Explanation of the timeline:**
-[Explain the lost update step by step.]
+1. CPU-1 reads `contextSwitchCount` and gets 12.
+2. CPU-1 reaches `RaceWindow.pause()` and waits for a short time.
+3. During this pause, CPU-2 also reads `contextSwitchCount` and also gets 12.
+4. CPU-1 wakes up and writes 12 + 1 = 13.
+5. CPU-2 wakes up and also writes 12 + 1 = 13.
+6. Two quanta were executed, but the counter only increased by one, so one update is lost and the final value is smaller than expected.
 
 ## Question 2: Critical Sections and Lock Granularity
 
@@ -321,12 +319,14 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+I protected the ready queue and map with one `lock`, and I protected the three counters with three separate locks: `contextSwitchLock`, `completedProcessLock` and `serviceTimeLock`. I chose separate counter locks because the counters are independent, so updating one should not block an update of another, which gives more parallelism; the trade-off is more locks to manage. The queue has its own lock because it is a different resource, and one shared lock could make threads wait longer or cause a deadlock if a thread held it during a slow operation. Each lock is released in a `finally` block, and mutual exclusion is guaranteed because only the thread holding the lock can run that critical section. Progress is fine because a free lock can always be taken, but a default `ReentrantLock` is not fair, so in theory one thread could wait a long time (no strict bounded waiting), which is acceptable here because the critical sections are very short.
 
 | Critical section (variable / method) | Lock used | Why it needs protection |
 |---|---|---|
-| [e.g., `ReadyQueue.poll()`] | [lock name] | [reason] |
-| [...] | [...] | [...] |
+| `ReadyQueue.add()`, `poll()`, `processOf()`, `snapshot()` | `lock` | Protects the shared queue and map. |
+| Context-switch counter updates and getter | `contextSwitchLock` | Prevents lost increments and protects reads. |
+| Completed-process counter updates and getter | `completedProcessLock` | Prevents lost increments and protects reads. |
+| Service-time accumulator updates and getter | `serviceTimeLock` | Prevents lost additions and protects reads. |
 
 ## Question 3: Busy Waiting vs Semaphore
 
@@ -336,7 +336,7 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+The starter uses busy waiting by checking the ready queue repeatedly when it is empty, which wastes CPU time; in my original run, the poll count was 0. My semaphore starts at 0 and counts ready processes: each `add()` releases one permit, and `take()` acquires one before calling `poll()`. After the 11 initial additions it has 11 permits, and when all processes finish the program releases `totalCPUs` (4) permits. Without that shutdown signal, CPUs blocked in `acquire()` would wait forever and the watchdog would stop the program.
 
 ## Question 4: Classical Problems and Deadlock
 
@@ -346,25 +346,29 @@ Verification block of **my final version**:
 
 **Your Answer:** *(3-5 sentences)*
 
+This is a producer-consumer (bounded-buffer) problem. The CPUs consume processes from the ready queue, and the main program (initial additions) and the CPUs themselves (when they put unfinished processes back after a quantum) act as producers. For a queue of size K, the semaphore values are `empty = K`, `full = 0` and `mutex = 1`. Deadlock could happen if a producer takes the mutex first and then waits on `empty` while the queue is full: the consumer needs the mutex to remove an item, so both wait forever. Always waiting on the semaphore first (`empty` or `full`) and only then taking the mutex prevents it, because it breaks the hold-and-wait condition.
+
 **Classical problem and roles**:
-[Name the problem; who is the producer, who is the consumer?]
+The Producer-Consumer (Bounded-Buffer) problem. The CPUs are consumers (they take a process from the ready queue). The initial `add()` calls are producers, and a CPU also becomes a producer when it re-enqueues an unfinished process after its quantum.
 
 **Semaphores for a bounded queue (name and initial value)**:
-[Name the three semaphores and their initial values.]
+- `empty` = K (number of free slots)
+- `full` = 0 (number of processes in the queue)
+- `mutex` = 1 (protects the queue itself)
 
 **Deadlock scenario and prevention**:
-[Describe the scenario and the necessary condition you would break.]
+A producer does `wait(mutex)` first and then `wait(empty)` while the queue is full. It holds the mutex and waits for a free slot, but only a consumer can free a slot and the consumer needs the same mutex, so nobody can continue. To prevent it, always call `wait(empty)` / `wait(full)` before `wait(mutex)`, which breaks the **hold and wait** condition. For two locks, taking them in the same fixed order breaks **circular wait**.
 
 ## Summary
 
 **Key concepts I understood through these questions:**
-1.
-2.
-3.
+1. A race condition happens when threads change shared data at the same time and an update is lost.
+2. A mutex lock gives mutual exclusion, and it must be released in `finally`.
+3. A counting semaphore replaces busy waiting and counts the available processes.
 
 **Concepts I need to study more:**
-1.
-2.
+1. Deadlock prevention and the four necessary conditions.
+2. Fair locks and bounded waiting.
 
 ---
 
